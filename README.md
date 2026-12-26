@@ -48,6 +48,37 @@ python app/main.py
 python -m unittest discover -s tests -v
 ```
 
+## Deploy to Kubernetes (GitOps with ArgoCD)
+
+The image this pipeline publishes is deployed from the manifests in
+[`k8s/`](k8s/) — Namespace, Deployment (2 replicas, rolling update,
+`/health` readiness/liveness probes, resource requests/limits,
+non-root, read-only root filesystem), Service, Ingress and a
+HorizontalPodAutoscaler (2–5 replicas at 70% CPU). CI validates these
+manifests on every push (`scripts/validate_k8s.py`), so a broken
+selector or probe fails the pipeline before anything is published.
+
+With plain kubectl / Kustomize:
+
+```bash
+kubectl apply -k k8s/
+kubectl -n cicd-demo get pods,svc,ingress,hpa
+curl http://cicd-demo.example.com/health   # after pointing DNS + Ingress at your cluster
+```
+
+With ArgoCD (GitOps — Git is the source of truth, ArgoCD keeps the
+cluster in sync and self-heals drift):
+
+```bash
+kubectl apply -f argocd/application.yaml
+```
+
+ArgoCD then watches this repo's `k8s/` path on `main` and syncs
+automatically (prune + self-heal). To ship a new version, let the
+pipeline publish a new image and update the image tag in
+`k8s/deployment.yaml` — pin an immutable `sha-<commit>` tag in
+production instead of `latest`, so a rollback is just a Git revert.
+
 ## Publishing to AWS ECR (optional)
 
 The workflow already contains the ECR steps; they stay skipped until enabled, so the pipeline is green with or without AWS. To turn them on:
@@ -66,6 +97,7 @@ The workflow already contains the ECR steps; they stay skipped until enabled, so
 - Keeping credentials in GitHub Secrets, never in the repository
 - The same publish flow for GHCR and Amazon ECR
 - Shifting security left: scanning the image with Trivy in CI and gating the release on fixable CRITICAL vulnerabilities, instead of finding them in production
+- Kubernetes deployment with probes, resource limits, HPA autoscaling and hardened pod security, delivered GitOps-style with ArgoCD and validated in CI before publish
 
 ## Author
 
