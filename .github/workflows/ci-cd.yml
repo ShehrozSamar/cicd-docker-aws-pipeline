@@ -29,9 +29,22 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests -v
 
+  validate-k8s:
+    name: Validate Kubernetes manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install "PyYAML>=6,<7"
+      - name: Validate k8s/ and argocd/ manifests
+        run: python scripts/validate_k8s.py
+
   build-and-push:
     name: Build and publish Docker image
-    needs: test
+    needs: [test, validate-k8s]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
