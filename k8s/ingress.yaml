@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cicd-demo-app
+  namespace: cicd-demo
+  labels:
+    app.kubernetes.io/name: cicd-demo-app
+    app.kubernetes.io/part-of: cicd-docker-aws-pipeline
+spec:
+  ingressClassName: nginx
+  rules:
+    # Change this host to a domain you control (and add TLS) before
+    # using it outside a local/homelab cluster.
+    - host: cicd-demo.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cicd-demo-app
+                port:
+                  name: http
