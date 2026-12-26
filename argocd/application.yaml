@@ -1,0 +1,25 @@
+# ArgoCD Application: Git is the source of truth for the deployment.
+# Apply once with:  kubectl apply -f argocd/application.yaml
+# After that, ArgoCD watches this repo and syncs k8s/ automatically.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cicd-demo-app
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ShehrozSamar/cicd-docker-aws-pipeline.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cicd-demo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
