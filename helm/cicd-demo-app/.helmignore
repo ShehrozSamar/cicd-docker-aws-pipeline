@@ -1,0 +1,20 @@
+# Patterns to ignore when building chart packages with `helm package`.
+# This supports shell glob matching, relative path matching, and
+# negation (prefixed with !). Only one pattern per line.
+.DS_Store
+
+# Common backup files
+*.swp
+*.bak
+*.tmp
+*.orig
+*~
+
+# Packaged chart archives
+*.tgz
+
+# Various IDEs
+.project
+.idea/
+*.tmproj
+.vscode/
