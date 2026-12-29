@@ -1,0 +1,51 @@
+name: Helm chart
+
+# Lints and renders the Helm chart whenever it changes, so a broken
+# template fails in CI instead of during a deploy. Rendering is checked
+# three ways: defaults, ingress enabled, and autoscaling disabled
+# (which exercises the fixed-replica path in the Deployment).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "helm/**"
+      - ".github/workflows/helm.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "helm/**"
+      - ".github/workflows/helm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-render:
+    name: Lint and render Helm chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+
+      - name: Lint chart (defaults)
+        run: helm lint helm/cicd-demo-app
+
+      - name: Lint chart (ingress enabled)
+        run: helm lint helm/cicd-demo-app --set ingress.enabled=true
+
+      - name: Render manifests (defaults)
+        run: helm template cicd-demo-app helm/cicd-demo-app --namespace cicd-demo
+
+      - name: Render manifests (ingress on, autoscaling off)
+        run: >-
+          helm template cicd-demo-app helm/cicd-demo-app
+          --namespace cicd-demo
+          --set ingress.enabled=true
+          --set autoscaling.enabled=false
+          --set replicaCount=3
