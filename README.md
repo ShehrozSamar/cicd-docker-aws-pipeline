@@ -79,6 +79,21 @@ pipeline publish a new image and update the image tag in
 `k8s/deployment.yaml` — pin an immutable `sha-<commit>` tag in
 production instead of `latest`, so a rollback is just a Git revert.
 
+With Helm (same workload, values-driven — see
+[`helm/cicd-demo-app`](helm/cicd-demo-app/)):
+
+```bash
+helm install cicd-demo-app ./helm/cicd-demo-app \
+  --namespace cicd-demo --create-namespace \
+  --set image.tag=sha-<commit>   # pin the image the pipeline published
+```
+
+The chart mirrors the `k8s/` defaults (2 replicas, HPA 2–5 at 70% CPU,
+hardened pod security, `/health` probes) and exposes image, resources,
+ingress and autoscaling as values. CI lints and renders the chart on
+every change under `helm/` (`.github/workflows/helm.yml`), including
+ingress-enabled and autoscaling-disabled renders.
+
 ## Publishing to AWS ECR (optional)
 
 The workflow already contains the ECR steps; they stay skipped until enabled, so the pipeline is green with or without AWS. To turn them on:
