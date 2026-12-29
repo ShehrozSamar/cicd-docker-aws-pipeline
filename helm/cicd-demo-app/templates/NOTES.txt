@@ -1,0 +1,15 @@
+cicd-demo-app is deployed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+Check the rollout:
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "cicd-demo-app.fullname" . }}
+
+Reach the service locally:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "cicd-demo-app.fullname" . }} 8080:{{ .Values.service.port }}
+  curl http://localhost:8080/health
+{{- if .Values.ingress.enabled }}
+
+Ingress is enabled for:
+{{- range .Values.ingress.hosts }}
+  http://{{ .host }}/
+{{- end }}
+{{- end }}
