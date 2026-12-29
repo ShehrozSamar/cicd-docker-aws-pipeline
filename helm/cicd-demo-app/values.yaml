@@ -1,0 +1,71 @@
+# Default values for cicd-demo-app.
+# These mirror the plain manifests in ../../k8s so `helm install` and
+# `kubectl apply -k k8s/` produce the same workload; override per
+# environment with `-f values-<env>.yaml` or `--set`.
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/shehrozsamar/cicd-demo-app
+  # Pin an immutable sha-<commit> tag in production so a rollback is
+  # just a Helm rollback / Git revert. "latest" is for the demo only.
+  tag: latest
+  pullPolicy: Always
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # The app never calls the Kubernetes API, so no token is mounted.
+  automountServiceAccountToken: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: cicd-demo.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+probes:
+  readiness:
+    initialDelaySeconds: 3
+    periodSeconds: 10
+  liveness:
+    initialDelaySeconds: 10
+    periodSeconds: 20
