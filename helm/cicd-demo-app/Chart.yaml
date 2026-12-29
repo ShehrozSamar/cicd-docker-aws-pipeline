@@ -1,0 +1,10 @@
+apiVersion: v2
+name: cicd-demo-app
+description: Helm chart for the cicd-docker-aws-pipeline demo service
+type: application
+version: 0.1.0
+appVersion: "latest"
+kubeVersion: ">=1.25.0-0"
+maintainers:
+  - name: Shehroz Samar
+    url: https://github.com/ShehrozSamar
